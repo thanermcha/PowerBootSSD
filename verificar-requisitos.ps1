@@ -11,10 +11,10 @@ function Write-Check {
     param($Message, $Status, $Details = "")
     
     $icon = switch ($Status) {
-        "OK" { "✅"; $color = "Green" }
-        "WARN" { "⚠️"; $color = "Yellow" }
-        "FAIL" { "❌"; $color = "Red" }
-        "INFO" { "ℹ️"; $color = "Cyan" }
+        "OK" { "[OK]"; $color = "Green" }
+        "WARN" { "[AVISO]"; $color = "Yellow" }
+        "FAIL" { "[ERRO]"; $color = "Red" }
+        "INFO" { "[INFO]"; $color = "Cyan" }
     }
     
     Write-Host "$icon $Message" -ForegroundColor $color
@@ -23,15 +23,17 @@ function Write-Check {
     }
 }
 
-Write-Host "`n╔═══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║      VERIFICAÇÃO DE PRÉ-REQUISITOS - BOOTSSD             ║" -ForegroundColor Cyan
-Write-Host "╚═══════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host "      VERIFICACAO DE PRE-REQUISITOS - BOOTSSD" -ForegroundColor Cyan
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host ""
 
 $issues = 0
 
-# 1. Verificar versão do Windows
-Write-Host "🖥️  SISTEMA OPERACIONAL" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+# 1. Verificar versao do Windows
+Write-Host "SISTEMA OPERACIONAL" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $os = Get-CimInstance Win32_OperatingSystem
 $osName = $os.Caption
@@ -45,8 +47,9 @@ if ($osName -match "Windows (10|11|Server)") {
 }
 
 # 2. Verificar PowerShell
-Write-Host "`n⚡ POWERSHELL" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+Write-Host ""
+Write-Host "POWERSHELL" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $psVersion = $PSVersionTable.PSVersion
 if ($psVersion.Major -ge 5) {
@@ -56,9 +59,10 @@ if ($psVersion.Major -ge 5) {
     $issues++
 }
 
-# 3. Verificar privilégios de administrador
-Write-Host "`n🔐 PRIVILÉGIOS" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+# 3. Verificar privilegios de administrador
+Write-Host ""
+Write-Host "PRIVILEGIOS" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $currentUser = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 $isAdmin = $currentUser.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -66,17 +70,18 @@ $isAdmin = $currentUser.IsInRole([Security.Principal.WindowsBuiltInRole]::Admini
 if ($isAdmin) {
     Write-Check "Executando como Administrador" "OK"
 } else {
-    Write-Check "NÃO está executando como Administrador" "FAIL" "Execute o PowerShell como Administrador"
+    Write-Check "NAO esta executando como Administrador" "FAIL" "Execute o PowerShell como Administrador"
     $issues++
 }
 
-# 4. Verificar conexão com internet
-Write-Host "`n🌐 CONECTIVIDADE" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+# 4. Verificar conexao com internet
+Write-Host ""
+Write-Host "CONECTIVIDADE" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 try {
     $null = Test-Connection -ComputerName "8.8.8.8" -Count 1 -Quiet
-    Write-Check "Conexão com a Internet" "OK"
+    Write-Check "Conexao com a Internet" "OK"
     
     # Testar acesso a alguns sites
     $sites = @{
@@ -90,17 +95,18 @@ try {
             $response = Invoke-WebRequest -Uri $sites[$site] -Method Head -TimeoutSec 5 -UseBasicParsing
             Write-Check "Acesso a $site" "OK"
         } catch {
-            Write-Check "Acesso a $site" "WARN" "Site pode estar inacessível"
+            Write-Check "Acesso a $site" "WARN" "Site pode estar inacessivel"
         }
     }
 } catch {
-    Write-Check "Conexão com a Internet" "FAIL" "Sem conexão detectada"
+    Write-Check "Conexao com a Internet" "FAIL" "Sem conexao detectada"
     $issues++
 }
 
-# 5. Verificar espaço em disco (Downloads)
-Write-Host "`n💾 ESPAÇO EM DISCO" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+# 5. Verificar espaco em disco (Downloads)
+Write-Host ""
+Write-Host "ESPACO EM DISCO" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $systemDrive = $env:SystemDrive
 $drive = Get-PSDrive -Name $systemDrive.TrimEnd(':')
@@ -108,15 +114,16 @@ $freeSpaceGB = [math]::Round($drive.Free / 1GB, 2)
 $requiredGB = 20
 
 if ($freeSpaceGB -ge $requiredGB) {
-    Write-Check "Espaço disponível em $systemDrive : $freeSpaceGB GB" "OK"
+    Write-Check "Espaco disponivel em $systemDrive : $freeSpaceGB GB" "OK"
 } else {
-    Write-Check "Espaço disponível em $systemDrive : $freeSpaceGB GB" "FAIL" "Necessário pelo menos $requiredGB GB"
+    Write-Check "Espaco disponivel em $systemDrive : $freeSpaceGB GB" "FAIL" "Necessario pelo menos $requiredGB GB"
     $issues++
 }
 
-# 6. Listar unidades removíveis disponíveis
-Write-Host "`n🔌 DISPOSITIVOS REMOVÍVEIS" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+# 6. Listar unidades removiveis disponiveis
+Write-Host ""
+Write-Host "DISPOSITIVOS REMOVIVEIS" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $removableDrives = Get-Volume | Where-Object { 
     $_.DriveType -eq 'Removable' -or 
@@ -124,7 +131,7 @@ $removableDrives = Get-Volume | Where-Object {
 } | Where-Object { $_.DriveLetter }
 
 if ($removableDrives) {
-    Write-Check "Dispositivos USB/Removíveis encontrados:" "INFO"
+    Write-Check "Dispositivos USB/Removiveis encontrados:" "INFO"
     
     foreach ($vol in $removableDrives) {
         $sizeGB = [math]::Round($vol.Size / 1GB, 2)
@@ -136,17 +143,18 @@ if ($removableDrives) {
         Write-Check "  $($vol.DriveLetter): $($vol.FileSystemLabel)" $status $details
         
         if ($sizeGB -lt 32) {
-            Write-Host "     ⚠️  Recomendado: 32 GB ou mais" -ForegroundColor Yellow
+            Write-Host "     [AVISO] Recomendado: 32 GB ou mais" -ForegroundColor Yellow
         }
     }
 } else {
-    Write-Check "Nenhum dispositivo USB/Removível encontrado" "WARN" "Conecte o SSD/pendrive antes de executar o script"
+    Write-Check "Nenhum dispositivo USB/Removivel encontrado" "WARN" "Conecte o SSD/pendrive antes de executar o script"
     $issues++
 }
 
 # 7. Verificar arquivos do script
-Write-Host "`n📄 ARQUIVOS DO SCRIPT" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+Write-Host ""
+Write-Host "ARQUIVOS DO SCRIPT" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $scriptPath = $PSScriptRoot
 $mainScript = Join-Path $scriptPath "bootssd.ps1"
@@ -154,13 +162,14 @@ $mainScript = Join-Path $scriptPath "bootssd.ps1"
 if (Test-Path $mainScript) {
     Write-Check "Script principal encontrado" "OK" $mainScript
 } else {
-    Write-Check "Script principal NÃO encontrado" "FAIL" "Esperado em: $mainScript"
+    Write-Check "Script principal NAO encontrado" "FAIL" "Esperado em: $mainScript"
     $issues++
 }
 
-# 8. Verificar policy de execução
-Write-Host "`n📜 POLÍTICA DE EXECUÇÃO" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+# 8. Verificar policy de execucao
+Write-Host ""
+Write-Host "POLITICA DE EXECUCAO" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 $policy = Get-ExecutionPolicy
 if ($policy -eq "Restricted") {
@@ -171,36 +180,43 @@ if ($policy -eq "Restricted") {
 }
 
 # 9. Verificar .NET Framework
-Write-Host "`n🔧 DEPENDÊNCIAS" -ForegroundColor Yellow
-Write-Host "─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
+Write-Host ""
+Write-Host "DEPENDENCIAS" -ForegroundColor Yellow
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 
 try {
     [System.IO.Compression.ZipFile] | Out-Null
     Write-Check ".NET (System.IO.Compression)" "OK"
 } catch {
-    Write-Check ".NET (System.IO.Compression)" "WARN" "Pode ser necessário instalar .NET Framework 4.5+"
+    Write-Check ".NET (System.IO.Compression)" "WARN" "Pode ser necessario instalar .NET Framework 4.5+"
 }
 
 # 10. Resumo
-Write-Host "`n╔═══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║                         RESUMO                            ║" -ForegroundColor Cyan
-Write-Host "╚═══════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host "                         RESUMO" -ForegroundColor Cyan
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host ""
 
 if ($issues -eq 0) {
-    Write-Host "✅ TUDO PRONTO!" -ForegroundColor Green
-    Write-Host "`nSeu sistema atende a todos os requisitos." -ForegroundColor White
-    Write-Host "`nPara executar o script principal:" -ForegroundColor Cyan
+    Write-Host "[OK] TUDO PRONTO!" -ForegroundColor Green
+    Write-Host ""
+    Write-Host "Seu sistema atende a todos os requisitos." -ForegroundColor White
+    Write-Host ""
+    Write-Host "Para executar o script principal:" -ForegroundColor Cyan
     Write-Host "  1. Anote a letra do dispositivo USB (ex: E:)" -ForegroundColor White
     Write-Host "  2. Execute: .\bootssd.ps1 -TargetDriveLetter `"E:`"" -ForegroundColor White
-    Write-Host "`n⚠️  ATENÇÃO: Todo o conteúdo do dispositivo será APAGADO!" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "[ATENCAO] Todo o conteudo do dispositivo sera APAGADO!" -ForegroundColor Yellow
 } else {
-    Write-Host "❌ PROBLEMAS ENCONTRADOS: $issues" -ForegroundColor Red
-    Write-Host "`nCorreja os problemas acima antes de executar o script." -ForegroundColor Yellow
-    Write-Host "Consulte o README.md para mais informações." -ForegroundColor Gray
+    Write-Host "[ERRO] PROBLEMAS ENCONTRADOS: $issues" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Corrija os problemas acima antes de executar o script." -ForegroundColor Yellow
+    Write-Host "Consulte o README.md para mais informacoes." -ForegroundColor Gray
 }
 
-Write-Host "`n─────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
-Write-Host "Documentação completa: README.md" -ForegroundColor Gray
+Write-Host ""
+Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
+Write-Host "Documentacao completa: README.md" -ForegroundColor Gray
 Write-Host "Pressione qualquer tecla para sair..." -ForegroundColor Gray
 $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
-

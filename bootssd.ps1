@@ -2,11 +2,11 @@
     prepare_bootssd.ps1
     ---------------------------------------------------------------
     Prepara um SSD/pendrive multi-boot com Ventoy e ISOs de resgate.
-    - Instala Ventoy no disco indicado (apaga o conteúdo do disco!)
-    - Baixa ISOs para C:\Users\<Você>\Downloads\bootssd
-    - Copia as ISOs para a partição "Ventoy"
-    - Cria ventoy.json com persistência para Kali/Ubuntu/Debian (4GB cada)
-    - Gera um relatório em bootssd\_relatorio_instalacao.md
+    - Instala Ventoy no disco indicado (apaga o conteudo do disco!)
+    - Baixa ISOs para C:\Users\<Voce>\Downloads\bootssd
+    - Copia as ISOs para a particao "Ventoy"
+    - Cria ventoy.json com persistencia para Kali/Ubuntu/Debian (4GB cada)
+    - Gera um relatorio em bootssd\_relatorio_instalacao.md
     Requisitos: Windows 10/11, PowerShell 5+, internet, executar como ADMIN.
 #>
 
@@ -39,7 +39,7 @@ function Assert-Admin {
       [System.Diagnostics.Process]::Start($psi) | Out-Null 
       exit 0
     } catch { 
-      throw "Não foi possível elevar privilégios: $_" 
+      throw "Nao foi possivel elevar privilegios: $_" 
     }
   }
 }
@@ -51,7 +51,7 @@ function New-Dir($path) {
 }
 
 function Download-File($url, $dest) {
-  Write-Host "↘ Download: $url" -ForegroundColor Cyan
+  Write-Host "Download: $url" -ForegroundColor Cyan
   try {
     $ProgressPreference = 'SilentlyContinue'
     Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing -TimeoutSec 300
@@ -64,7 +64,7 @@ function Download-File($url, $dest) {
 }
 
 function Expand-Zip($zip, $dest) {
-  Write-Host "📦 Extraindo: $([IO.Path]::GetFileName($zip))" -ForegroundColor Cyan
+  Write-Host "Extraindo: $([IO.Path]::GetFileName($zip))" -ForegroundColor Cyan
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $dest, $true)
 }
@@ -79,27 +79,30 @@ function Get-VolumeLetterByLabel($label) {
 
 function Write-Report($path, $content) {
   $ts = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-  $header = "# Relatório de preparação do SSD Bootável`n`nGerado em: $ts`n`n"
+  $header = "# Relatorio de preparacao do SSD Bootavel`n`nGerado em: $ts`n`n"
   $header + $content | Set-Content -Path $path -Encoding UTF8
 }
 
 # 1) Checagens iniciais
-Write-Host "`n╔═══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║  BOOTSSD - Preparação de SSD Multi-Boot com Ventoy       ║" -ForegroundColor Cyan
-Write-Host "╚═══════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host "  BOOTSSD - Preparacao de SSD Multi-Boot com Ventoy" -ForegroundColor Cyan
+Write-Host "================================================================" -ForegroundColor Cyan
+Write-Host ""
 
 Assert-Admin
 
 # Verificar se o disco existe
 $disk = Get-Volume | Where-Object { $_.DriveLetter -eq $TargetDriveLetter.TrimEnd(':') }
 if (-not $disk) { 
-  throw "Letra de unidade inválida ou não encontrada: $TargetDriveLetter. Use Get-Volume para listar os discos disponíveis." 
+  throw "Letra de unidade invalida ou nao encontrada: $TargetDriveLetter. Use Get-Volume para listar os discos disponiveis." 
 }
 
-Write-Host "✓ Disco alvo: $TargetDriveLetter (${($disk.Size/1GB):N1} GB disponíveis)" -ForegroundColor Green
+$sizeGB = [math]::Round($disk.Size/1GB, 1)
+Write-Host "[OK] Disco alvo: $TargetDriveLetter ($sizeGB GB disponiveis)" -ForegroundColor Green
 
-$home = [Environment]::GetFolderPath('UserProfile')
-$dl = Join-Path $home 'Downloads\bootssd'
+$userHome = [Environment]::GetFolderPath('UserProfile')
+$dl = Join-Path $userHome 'Downloads\bootssd'
 New-Dir $dl
 
 $logFile = Join-Path $dl '_relatorio_instalacao.md'
@@ -118,7 +121,9 @@ $urls = @{
   "rescuezilla" = "https://github.com/rescuezilla/rescuezilla/releases/download/2.5.1/rescuezilla-2.5.1-64bit.jammy.iso"
 }
 
-Write-Host "`n📥 BAIXANDO ARQUIVOS...`n" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "BAIXANDO ARQUIVOS..." -ForegroundColor Yellow
+Write-Host ""
 
 # 3) Baixar Ventoy (Windows) e ISOs para Downloads\bootssd
 $downloads = @()
@@ -140,23 +145,25 @@ foreach ($k in $urls.Keys) {
     Write-Host "  [$k] Baixando..." -ForegroundColor Gray
     $ok = Download-File $urls[$k] $dest
     if (-not $ok) { 
-      "`n- ❌ Falhou: $k -> $($urls[$k])" | Add-Content $log 
+      "`n- [ERRO] Falhou: $k -> $($urls[$k])" | Add-Content $log 
     } else {
-      Write-Host "  ✓ $name baixado" -ForegroundColor Green
+      Write-Host "  [OK] $name baixado" -ForegroundColor Green
     }
   } else {
-    Write-Host "  ✓ Já existe: $name" -ForegroundColor DarkGreen
+    Write-Host "  [OK] Ja existe: $name" -ForegroundColor DarkGreen
   }
   
   if (Test-Path $dest) { $downloads += $dest }
 }
 
 # 4) Instalar/atualizar Ventoy no disco selecionado
-Write-Host "`n⚙ INSTALANDO VENTOY...`n" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "INSTALANDO VENTOY..." -ForegroundColor Yellow
+Write-Host ""
 
 $ventoyZip = Join-Path $dl 'ventoy-windows.zip'
 if (-not (Test-Path $ventoyZip)) { 
-  throw "Pacote do Ventoy não encontrado em $ventoyZip" 
+  throw "Pacote do Ventoy nao encontrado em $ventoyZip" 
 }
 
 $temp = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("ventoy_" + [Guid]::NewGuid())) -Force
@@ -164,35 +171,38 @@ Expand-Zip $ventoyZip $temp.FullName
 
 $ventoyExe = Get-ChildItem -Path $temp -Recurse -Filter 'Ventoy2Disk.exe' | Select-Object -First 1
 if (-not $ventoyExe) { 
-  throw "Ventoy2Disk.exe não encontrado dentro do pacote" 
+  throw "Ventoy2Disk.exe nao encontrado dentro do pacote" 
 }
 
-# Obter número do disco físico a partir da letra
+# Obter numero do disco fisico a partir da letra
 $partition = Get-Partition | Where-Object { $_.DriveLetter -eq $TargetDriveLetter.TrimEnd(':') } | Select-Object -First 1
 if (-not $partition) {
-  throw "Não foi possível identificar a partição para $TargetDriveLetter"
+  throw "Nao foi possivel identificar a particao para $TargetDriveLetter"
 }
 $diskNumber = $partition.DiskNumber
 
-Write-Host "⚠ ATENÇÃO: O Ventoy será instalado em $TargetDriveLetter (Disco $diskNumber)" -ForegroundColor Red
-Write-Host "⚠ TODO O CONTEÚDO DO DISCO SERÁ APAGADO!" -ForegroundColor Red
-Write-Host "`nPressione qualquer tecla para continuar ou Ctrl+C para cancelar..." -ForegroundColor Yellow
+Write-Host "[ATENCAO] O Ventoy sera instalado em $TargetDriveLetter (Disco $diskNumber)" -ForegroundColor Red
+Write-Host "[ATENCAO] TODO O CONTEUDO DO DISCO SERA APAGADO!" -ForegroundColor Red
+Write-Host ""
+Write-Host "Pressione qualquer tecla para continuar ou Ctrl+C para cancelar..." -ForegroundColor Yellow
 $null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
 
-Write-Host "`n  Instalando Ventoy... (isso pode demorar alguns minutos)" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "  Instalando Ventoy... (isso pode demorar alguns minutos)" -ForegroundColor Cyan
 
-# /I = instalação, /r = modo automático (non-GUI)
+# /I = instalacao, /r = modo automatico (non-GUI)
 $ventoyArgs = "/i /r \\.\PhysicalDrive$diskNumber"
 $process = Start-Process -FilePath $ventoyExe.FullName -ArgumentList $ventoyArgs -Wait -PassThru -NoNewWindow
 
 if ($process.ExitCode -ne 0) {
-  Write-Warning "Ventoy retornou código de saída: $($process.ExitCode). Verifique se a instalação foi bem-sucedida."
+  Write-Warning "Ventoy retornou codigo de saida: $($process.ExitCode). Verifique se a instalacao foi bem-sucedida."
 }
 
 Start-Sleep -Seconds 5
 
-# 5) Descobrir partição 'Ventoy' (letra pode mudar após a instalação)
-Write-Host "`n  Localizando partição Ventoy..." -ForegroundColor Cyan
+# 5) Descobrir particao 'Ventoy' (letra pode mudar apos a instalacao)
+Write-Host ""
+Write-Host "  Localizando particao Ventoy..." -ForegroundColor Cyan
 $ventoyLetter = $null
 $maxRetries = 10
 for ($i = 0; $i -lt $maxRetries; $i++) {
@@ -203,20 +213,22 @@ for ($i = 0; $i -lt $maxRetries; $i++) {
 }
 
 if (-not $ventoyLetter) {
-  Write-Warning "Não consegui localizar volume 'Ventoy' por rótulo."
-  Write-Host "Volumes disponíveis:" -ForegroundColor Yellow
+  Write-Warning "Nao consegui localizar volume 'Ventoy' por rotulo."
+  Write-Host "Volumes disponiveis:" -ForegroundColor Yellow
   Get-Volume | Where-Object { $_.DriveLetter } | Format-Table DriveLetter, FileSystemLabel, Size, FileSystem
   
   $ventoyLetter = Read-Host "Digite a letra da unidade Ventoy (ex: F:)"
   if (-not (Test-Path $ventoyLetter)) {
-    throw "Unidade $ventoyLetter não encontrada"
+    throw "Unidade $ventoyLetter nao encontrada"
   }
 }
 
-Write-Host "  ✓ Partição Ventoy encontrada: $ventoyLetter" -ForegroundColor Green
+Write-Host "  [OK] Particao Ventoy encontrada: $ventoyLetter" -ForegroundColor Green
 
-# 6) Copiar ISOs para a partição Ventoy
-Write-Host "`n📁 COPIANDO ISOs PARA $ventoyLetter...`n" -ForegroundColor Yellow
+# 6) Copiar ISOs para a particao Ventoy
+Write-Host ""
+Write-Host "COPIANDO ISOs PARA $ventoyLetter..." -ForegroundColor Yellow
+Write-Host ""
 
 $isoFiles = $downloads | Where-Object { $_.ToLower().EndsWith('.iso') }
 $isoCount = 0
@@ -229,33 +241,35 @@ foreach ($f in $isoFiles) {
   
   try {
     Copy-Item $f -Destination $destPath -Force
-    Write-Host "    ✓ Copiado" -ForegroundColor Green
+    Write-Host "    [OK] Copiado" -ForegroundColor Green
   } catch {
-    Write-Warning "    ✗ Erro ao copiar $fileName : $_"
+    Write-Warning "    [ERRO] Erro ao copiar $fileName : $_"
   }
 }
 
-# 7) Criar ventoy.json com configuração de persistência
-Write-Host "`n🔧 CONFIGURANDO PERSISTÊNCIA...`n" -ForegroundColor Yellow
+# 7) Criar ventoy.json com configuracao de persistencia
+Write-Host ""
+Write-Host "CONFIGURANDO PERSISTENCIA..." -ForegroundColor Yellow
+Write-Host ""
 
 $ventoyDir = Join-Path $ventoyLetter "ventoy"
 New-Dir $ventoyDir
 
 function New-BlankImg($path, $sizeGB) {
   if (Test-Path $path) { 
-    Write-Host "  ✓ Imagem já existe: $([IO.Path]::GetFileName($path))" -ForegroundColor DarkGreen
+    Write-Host "  [OK] Imagem ja existe: $([IO.Path]::GetFileName($path))" -ForegroundColor DarkGreen
     return 
   }
   $bytes = [int64]$sizeGB * 1024 * 1024 * 1024
-  Write-Host "  • Criando imagem: $([IO.Path]::GetFileName($path)) ($sizeGB GB)..." -ForegroundColor Cyan
+  Write-Host "  Criando imagem: $([IO.Path]::GetFileName($path)) ($sizeGB GB)..." -ForegroundColor Cyan
   
   try {
     $fs = [System.IO.File]::Create($path)
     $fs.SetLength($bytes)
     $fs.Close()
-    Write-Host "    ✓ Criado" -ForegroundColor Green
+    Write-Host "    [OK] Criado" -ForegroundColor Green
   } catch {
-    Write-Warning "    ✗ Erro ao criar imagem: $_"
+    Write-Warning "    [ERRO] Erro ao criar imagem: $_"
   }
 }
 
@@ -267,7 +281,7 @@ New-BlankImg $kaliImg $KaliPersistGB
 New-BlankImg $ubuImg  $UbuntuPersistGB
 New-BlankImg $debImg  $DebianPersistGB
 
-# Criar configuração JSON do Ventoy
+# Criar configuracao JSON do Ventoy
 $ventoyConfig = @{
   control = @(
     @{ VTOY_DEFAULT_MENU_MODE = "list" }
@@ -280,7 +294,7 @@ $ventoyConfig = @{
       image = "/kali-linux-live-amd64.iso"
       backend = "persistence"
       autosel = 1
-      hint = "Kali com persistência (finalizar dentro do Kali)"
+      hint = "Kali com persistencia (finalizar dentro do Kali)"
       persistence = @(
         @{ 
           path = "/ventoy/kali-persistence-$($KaliPersistGB)GB.img"
@@ -292,7 +306,7 @@ $ventoyConfig = @{
       image = "/ubuntu-22.04.5-desktop-amd64.iso"
       backend = "persistence"
       autosel = 1
-      hint = "Ubuntu com persistência (finalizar dentro do Ubuntu)"
+      hint = "Ubuntu com persistencia (finalizar dentro do Ubuntu)"
       persistence = @(
         @{ 
           path = "/ventoy/ubuntu-persistence-$($UbuntuPersistGB)GB.img"
@@ -304,7 +318,7 @@ $ventoyConfig = @{
       image = "/debian-live-amd64-standard.iso"
       backend = "persistence"
       autosel = 1
-      hint = "Debian Live com persistência (finalizar dentro do Debian)"
+      hint = "Debian Live com persistencia (finalizar dentro do Debian)"
       persistence = @(
         @{ 
           path = "/ventoy/debian-persistence-$($DebianPersistGB)GB.img"
@@ -316,56 +330,58 @@ $ventoyConfig = @{
 }
 
 $ventoyJsonPath = Join-Path $ventoyLetter "ventoy\ventoy.json"
-Write-Host "  Salvando configuração: ventoy.json" -ForegroundColor Cyan
+Write-Host "  Salvando configuracao: ventoy.json" -ForegroundColor Cyan
 
 try {
   $ventoyConfig | ConvertTo-Json -Depth 6 | Set-Content -Path $ventoyJsonPath -Encoding UTF8
-  Write-Host "  ✓ Configuração salva" -ForegroundColor Green
+  Write-Host "  [OK] Configuracao salva" -ForegroundColor Green
 } catch {
-  Write-Warning "  ✗ Erro ao salvar configuração: $_"
+  Write-Warning "  [ERRO] Erro ao salvar configuracao: $_"
 }
 
 # 8) README no SSD
-Write-Host "`n📄 CRIANDO README...`n" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "CRIANDO README..." -ForegroundColor Yellow
+Write-Host ""
 
 $readme = @"
-╔════════════════════════════════════════════════════════════════════╗
-║                    BOOT SSD — Ventoy Multi-Boot                    ║
-╚════════════════════════════════════════════════════════════════════╝
+===============================================================
+                    BOOT SSD - Ventoy Multi-Boot
+===============================================================
 
 Este disco foi preparado com Ventoy. Para usar:
 1. Configure sua BIOS/UEFI para dar boot por este dispositivo
 2. Reinicie o computador
 3. Escolha a ISO desejada no menu do Ventoy
 
-═══════════════════════════════════════════════════════════════════════
-ISOs INCLUÍDAS
-═══════════════════════════════════════════════════════════════════════
+===============================================================
+ISOs INCLUIDAS
+===============================================================
 
-ANTIVÍRUS E RESGATE:
-  • Kaspersky Rescue Disk - Remoção de malware e vírus
-  • ESET SysRescue Live - Antivírus bootável
+ANTIVIRUS E RESGATE:
+  - Kaspersky Rescue Disk - Remocao de malware e virus
+  - ESET SysRescue Live - Antivirus bootavel
   
 FERRAMENTAS DE SISTEMA:
-  • Hiren's Boot CD PE - Conjunto completo de ferramentas
-  • SystemRescue - Recuperação e manutenção de sistemas
-  • Rescuezilla - Clone e backup de discos
+  - Hiren's Boot CD PE - Conjunto completo de ferramentas
+  - SystemRescue - Recuperacao e manutencao de sistemas
+  - Rescuezilla - Clone e backup de discos
   
-LINUX LIVE (com persistência):
-  • Kali Linux - Testes de penetração e segurança
-  • Ubuntu Desktop - Sistema completo
-  • Debian Live - Sistema minimalista
+LINUX LIVE (com persistencia):
+  - Kali Linux - Testes de penetracao e seguranca
+  - Ubuntu Desktop - Sistema completo
+  - Debian Live - Sistema minimalista
 
-═══════════════════════════════════════════════════════════════════════
-PERSISTÊNCIA (Kali/Ubuntu/Debian)
-═══════════════════════════════════════════════════════════════════════
+===============================================================
+PERSISTENCIA (Kali/Ubuntu/Debian)
+===============================================================
 
 Os arquivos .img foram criados em /ventoy/ mas ainda PRECISAM SER 
-FORMATADOS na primeira vez que você usar.
+FORMATADOS na primeira vez que voce usar.
 
-Para configurar a persistência (exemplo com Kali):
+Para configurar a persistencia (exemplo com Kali):
 
-1. Dê boot pelo Kali Linux
+1. De boot pelo Kali Linux
 2. Abra um terminal e execute:
 
    sudo su
@@ -382,38 +398,40 @@ Para configurar a persistência (exemplo com Kali):
    umount /mnt/persist
    losetup -d $loopdev
 
-3. Reinicie. Na próxima vez, suas alterações serão salvas!
+3. Reinicie. Na proxima vez, suas alteracoes serao salvas!
 
-Para Ubuntu e Debian, o processo é similar, ajustando o caminho 
+Para Ubuntu e Debian, o processo e similar, ajustando o caminho 
 do arquivo .img correspondente.
 
-═══════════════════════════════════════════════════════════════════════
-OBSERVAÇÕES
-═══════════════════════════════════════════════════════════════════════
+===============================================================
+OBSERVACOES
+===============================================================
 
-• Este SSD tem duas partições:
-  - Uma pequena com o Ventoy (não visível no Windows)
-  - Uma grande onde estão as ISOs (visível como drive normal)
+- Este SSD tem duas particoes:
+  - Uma pequena com o Ventoy (nao visivel no Windows)
+  - Uma grande onde estao as ISOs (visivel como drive normal)
   
-• Você pode adicionar mais ISOs simplesmente copiando-as para
-  a raiz desta partição
+- Voce pode adicionar mais ISOs simplesmente copiando-as para
+  a raiz desta particao
   
-• Para atualizar o Ventoy, execute novamente o script ou use o
-  VentoyGUI.exe da pasta de instalação
+- Para atualizar o Ventoy, execute novamente o script ou use o
+  VentoyGUI.exe da pasta de instalacao
 
-• Mais informações: https://www.ventoy.net
+- Mais informacoes: https://www.ventoy.net
 
-═══════════════════════════════════════════════════════════════════════
+===============================================================
 
 Preparado em: $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')
 "@
 
 $readmePath = Join-Path $ventoyLetter 'README-BOOTSSD.txt'
 Set-Content -Path $readmePath -Value $readme -Encoding UTF8
-Write-Host "  ✓ README criado" -ForegroundColor Green
+Write-Host "  [OK] README criado" -ForegroundColor Green
 
-# 9) Relatório
-Write-Host "`n📊 GERANDO RELATÓRIO...`n" -ForegroundColor Yellow
+# 9) Relatorio
+Write-Host ""
+Write-Host "GERANDO RELATORIO..." -ForegroundColor Yellow
+Write-Host ""
 
 function Get-Sha256($path){ 
   try {
@@ -436,7 +454,7 @@ Get-ChildItem -Path $ventoyLetter -Filter *.iso -ErrorAction SilentlyContinue | 
 }
 
 $report += ""
-$report += "### Persistência criada (imagens brutas):"
+$report += "### Persistencia criada (imagens brutas):"
 $report += ""
 
 Get-ChildItem -Path $ventoyDir -Filter *.img -ErrorAction SilentlyContinue | ForEach-Object {
@@ -444,37 +462,42 @@ Get-ChildItem -Path $ventoyDir -Filter *.img -ErrorAction SilentlyContinue | For
 }
 
 $report += ""
-$report += "### Arquivo de configuração:"
+$report += "### Arquivo de configuracao:"
 $report += ""
 $report += "````json"
 $report += (Get-Content $ventoyJsonPath -Raw -ErrorAction SilentlyContinue)
 $report += "````"
 $report += ""
 $report += "---"
-$report += "**Observação:** As imagens de persistência foram criadas mas ainda precisam"
+$report += "**Observacao:** As imagens de persistencia foram criadas mas ainda precisam"
 $report += "ser formatadas dentro do sistema Linux correspondente. Veja o README-BOOTSSD.txt"
-$report += "na raiz do disco para instruções detalhadas."
+$report += "na raiz do disco para instrucoes detalhadas."
 
 Write-Report -path $logFile -content ($report -join "`n")
-Write-Host "  ✓ Relatório salvo em: $logFile" -ForegroundColor Green
+Write-Host "  [OK] Relatorio salvo em: $logFile" -ForegroundColor Green
 
-# Limpar arquivos temporários
+# Limpar arquivos temporarios
 if (Test-Path $temp) {
   Remove-Item -Path $temp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# 10) Finalização
-Write-Host "`n╔═══════════════════════════════════════════════════════════╗" -ForegroundColor Green
-Write-Host "║                    ✅ FINALIZADO!                         ║" -ForegroundColor Green
-Write-Host "╚═══════════════════════════════════════════════════════════╝`n" -ForegroundColor Green
+# 10) Finalizacao
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Green
+Write-Host "                    [OK] FINALIZADO!" -ForegroundColor Green
+Write-Host "================================================================" -ForegroundColor Green
+Write-Host ""
 
-Write-Host "Seu SSD Multi-Boot está pronto!" -ForegroundColor White
-Write-Host "`nPróximos passos:" -ForegroundColor Cyan
+Write-Host "Seu SSD Multi-Boot esta pronto!" -ForegroundColor White
+Write-Host ""
+Write-Host "Proximos passos:" -ForegroundColor Cyan
 Write-Host "  1. Reinicie o computador" -ForegroundColor White
 Write-Host "  2. Configure a BIOS para dar boot pelo SSD" -ForegroundColor White
 Write-Host "  3. Escolha a ISO desejada no menu do Ventoy" -ForegroundColor White
-Write-Host "  4. Leia o README-BOOTSSD.txt no disco para mais informações" -ForegroundColor White
-Write-Host "`n  📄 Relatório completo: $logFile`n" -ForegroundColor Gray
+Write-Host "  4. Leia o README-BOOTSSD.txt no disco para mais informacoes" -ForegroundColor White
+Write-Host ""
+Write-Host "  Relatorio completo: $logFile" -ForegroundColor Gray
+Write-Host ""
 
 # Abrir explorador no local
 Start-Process explorer.exe -ArgumentList $ventoyLetter
