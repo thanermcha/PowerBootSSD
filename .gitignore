@@ -1,0 +1,18 @@
+# Arquivos de desenvolvimento
+chat-dev-ssdboot
+
+# Arquivos temporários do Windows
+Thumbs.db
+desktop.ini
+*.tmp
+
+# Arquivos de log
+*.log
+
+# Diretórios de download (usuários devem baixar via script)
+Downloads/
+bootssd/
+
+# Arquivos temporários do PowerShell
+*.ps1~
+
