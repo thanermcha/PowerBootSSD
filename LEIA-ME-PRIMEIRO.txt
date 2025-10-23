@@ -1,0 +1,280 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                       🚀 BOOTSSD - LEIA-ME PRIMEIRO 🚀                    ║
+║                                                                           ║
+║              Script para criar SSD Multi-Boot com Ventoy                  ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+
+📁 ARQUIVOS DO PACOTE
+═══════════════════════════════════════════════════════════════════════════
+
+  ✅ LEIA-ME-PRIMEIRO.txt ........... Este arquivo
+  🚀 INICIO-RAPIDO.txt .............. Guia de início rápido (COMECE AQUI!)
+  📖 README.md ...................... Documentação completa
+  🔧 SOLUCAO-DE-PROBLEMAS.md ........ Guia de troubleshooting
+  🔗 URLs-ISOs.md ................... Referência de URLs e como atualizar
+  
+  ⚙️  bootssd.ps1 .................... Script principal (EXECUTAR ESTE)
+  🔍 verificar-requisitos.ps1 ....... Verificar se o sistema está pronto
+
+
+🎯 POR ONDE COMEÇAR?
+═══════════════════════════════════════════════════════════════════════════
+
+  1️⃣  Leia o INICIO-RAPIDO.txt (3 minutos)
+  
+  2️⃣  Execute verificar-requisitos.ps1 para checar seu sistema
+  
+  3️⃣  Execute bootssd.ps1 com a letra do seu dispositivo
+  
+  4️⃣  Aguarde 30-90 minutos (dependendo da sua internet)
+  
+  5️⃣  Pronto! Dê boot pelo SSD e escolha a ISO no menu Ventoy
+
+
+⚠️  AVISOS IMPORTANTES
+═══════════════════════════════════════════════════════════════════════════
+
+  🔴 TODO O CONTEÚDO DO DISPOSITIVO SERÁ APAGADO!
+     Faça backup antes de continuar!
+  
+  🔴 REQUER PRIVILÉGIOS DE ADMINISTRADOR
+     Execute o PowerShell como Administrador
+  
+  🔴 REQUER INTERNET ESTÁVEL
+     Serão baixados ~15-20 GB de ISOs
+  
+  🔴 DISPOSITIVO MÍNIMO: 32 GB
+     Recomendado: 64 GB ou mais
+
+
+📋 REQUISITOS MÍNIMOS
+═══════════════════════════════════════════════════════════════════════════
+
+  • Windows 10 ou 11 (64-bit)
+  • PowerShell 5.1 ou superior (já vem no Windows)
+  • Conexão com a internet (banda larga recomendada)
+  • 20 GB livres no disco C: (para downloads temporários)
+  • SSD/Pendrive de 32 GB ou mais
+  • Privilégios de Administrador
+
+
+💿 O QUE SERÁ INSTALADO NO SEU SSD?
+═══════════════════════════════════════════════════════════════════════════
+
+  VENTOY (Gerenciador de Boot Multi-ISO)
+  
+  ANTIVÍRUS BOOTÁVEIS:
+  ✓ Kaspersky Rescue Disk
+  ✓ ESET SysRescue Live
+  
+  FERRAMENTAS DE SISTEMA:
+  ✓ Hiren's Boot CD PE
+  ✓ SystemRescue
+  ✓ Rescuezilla
+  
+  LINUX LIVE (com persistência de 4 GB cada):
+  ✓ Kali Linux
+  ✓ Ubuntu Desktop
+  ✓ Debian Live
+
+
+🚀 EXECUÇÃO RÁPIDA
+═══════════════════════════════════════════════════════════════════════════
+
+  1. Abra PowerShell como Administrador
+     (Win + X → Terminal (Admin))
+  
+  2. Navegue até a pasta:
+     cd C:\BootSSD
+  
+  3. Execute:
+     Set-ExecutionPolicy Bypass -Scope Process -Force
+     .\bootssd.ps1 -TargetDriveLetter "E:"
+     
+     ⚠️  SUBSTITUA "E:" pela letra do SEU dispositivo!
+
+
+🔍 VERIFICAÇÃO PRÉVIA (RECOMENDADO)
+═══════════════════════════════════════════════════════════════════════════
+
+  Antes de executar o script principal, verifique se está tudo OK:
+  
+  .\verificar-requisitos.ps1
+  
+  Este script irá verificar:
+  • Sistema operacional
+  • Versão do PowerShell
+  • Privilégios de administrador
+  • Conexão com internet
+  • Espaço em disco
+  • Dispositivos USB disponíveis
+
+
+📊 O QUE O SCRIPT FAZ?
+═══════════════════════════════════════════════════════════════════════════
+
+  1. ⬇️  Baixa o Ventoy e todas as ISOs (~15-20 GB)
+     Salvos em: %USERPROFILE%\Downloads\bootssd
+     
+  2. ⚙️  Instala o Ventoy no dispositivo selecionado
+     ATENÇÃO: Apaga todo o conteúdo do disco!
+     
+  3. 📁 Copia todas as ISOs para o dispositivo
+     
+  4. 🔧 Configura persistência para Kali/Ubuntu/Debian
+     Cria arquivos .img de 4 GB para cada sistema
+     
+  5. 📄 Cria documentação no dispositivo
+     README-BOOTSSD.txt com instruções de uso
+     
+  6. 📊 Gera relatório completo
+     Salvo em: %USERPROFILE%\Downloads\bootssd\_relatorio_instalacao.md
+
+
+⏱️  TEMPO ESTIMADO
+═══════════════════════════════════════════════════════════════════════════
+
+  • Download das ISOs: 20-60 minutos (depende da sua internet)
+  • Instalação do Ventoy: 2-5 minutos
+  • Cópia das ISOs: 10-20 minutos
+  • Configuração: 5-10 minutos
+  
+  TOTAL: 30-90 minutos
+
+
+📚 DOCUMENTAÇÃO
+═══════════════════════════════════════════════════════════════════════════
+
+  INICIO-RAPIDO.txt
+  ├─ Checklist pré-execução
+  ├─ Passo a passo simples
+  ├─ Como usar o SSD criado
+  └─ Problemas comuns
+  
+  README.md
+  ├─ Documentação completa
+  ├─ Requisitos detalhados
+  ├─ Opções avançadas
+  ├─ Configurar persistência
+  └─ Sites oficiais
+  
+  SOLUCAO-DE-PROBLEMAS.md
+  ├─ Erros do PowerShell
+  ├─ Erros de disco
+  ├─ Erros de download
+  ├─ Erros do Ventoy
+  ├─ Problemas de boot
+  └─ Processo manual
+  
+  URLs-ISOs.md
+  ├─ Lista de todas as URLs
+  ├─ Como verificar se estão válidas
+  ├─ Como atualizar URLs
+  └─ Calendário de lançamentos
+
+
+🎯 COMO USAR O SSD DEPOIS DE CRIADO?
+═══════════════════════════════════════════════════════════════════════════
+
+  1. Configure a BIOS para dar boot pelo USB
+     • Reinicie e pressione F2, F12, DEL ou ESC
+     • Procure opções de "Boot" ou "Boot Order"
+     • Coloque o USB em primeiro lugar
+     • Salve (geralmente F10) e reinicie
+  
+  2. Escolha a ISO no menu do Ventoy
+     • Use as setas para navegar
+     • Pressione Enter para selecionar
+  
+  3. Para usar persistência (Kali/Ubuntu/Debian):
+     • Veja instruções no README-BOOTSSD.txt no dispositivo
+     • Ou consulte README.md nesta pasta
+
+
+❓ PERGUNTAS FREQUENTES
+═══════════════════════════════════════════════════════════════════════════
+
+  Q: Posso adicionar mais ISOs depois?
+  A: Sim! Basta copiar arquivos .iso para a raiz do dispositivo.
+  
+  Q: Posso remover ISOs que não quero?
+  A: Sim! Delete os arquivos .iso que não deseja usar.
+  
+  Q: Funciona em Mac?
+  A: Sim, mas a criação do SSD só funciona no Windows.
+     Use o Mac apenas para dar boot.
+  
+  Q: Funciona com UEFI e Legacy BIOS?
+  A: Sim! O Ventoy é compatível com ambos.
+  
+  Q: Posso usar um HD externo?
+  A: Sim, mas TODO O CONTEÚDO será apagado!
+  
+  Q: E se um download falhar?
+  A: O script pode ser executado novamente. Ele pula downloads
+     já concluídos. Ou baixe manualmente (veja README.md).
+  
+  Q: Como atualizar as ISOs no futuro?
+  A: Baixe a nova versão e copie para o dispositivo, substituindo
+     a antiga. Ou execute o script novamente.
+  
+  Q: O que é persistência?
+  A: Permite que suas alterações no Linux sejam salvas entre
+     reinicializações (instalação de programas, arquivos, etc).
+
+
+⚡ INÍCIO SUPER RÁPIDO (TL;DR)
+═══════════════════════════════════════════════════════════════════════════
+
+  PowerShell como Admin:
+  
+    cd C:\BootSSD
+    Set-ExecutionPolicy Bypass -Scope Process -Force
+    .\bootssd.ps1 -TargetDriveLetter "E:"
+  
+  (Substitua E: pela letra do seu dispositivo)
+  
+  Aguarde 30-90 minutos → Pronto!
+
+
+🆘 PRECISA DE AJUDA?
+═══════════════════════════════════════════════════════════════════════════
+
+  1. Consulte SOLUCAO-DE-PROBLEMAS.md
+  2. Leia a documentação completa no README.md
+  3. Verifique os sites oficiais (URLs-ISOs.md)
+  4. Execute verificar-requisitos.ps1 para diagnóstico
+
+
+🔒 SEGURANÇA
+═══════════════════════════════════════════════════════════════════════════
+
+  ✓ Código open source - você pode revisar antes de executar
+  ✓ ISOs baixadas dos sites oficiais
+  ✓ Nenhum dado é coletado ou enviado
+  ✓ Hashes SHA256 gerados no relatório para verificação
+
+
+📝 NOTAS FINAIS
+═══════════════════════════════════════════════════════════════════════════
+
+  • Este script foi projetado para Windows 10/11
+  • Requer conexão estável de internet
+  • Processo pode demorar - seja paciente!
+  • SEMPRE faça backup antes de formatar qualquer dispositivo
+  • Em caso de dúvida, consulte a documentação
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                    ✨ Pronto para começar? ✨
+                    
+              Leia INICIO-RAPIDO.txt e boa sorte!
+
+═══════════════════════════════════════════════════════════════════════════
+
+Versão: 1.0 | Data: Outubro 2025
+

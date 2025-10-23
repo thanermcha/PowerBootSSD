@@ -1,0 +1,155 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                    BOOTSSD - GUIA DE INÍCIO RÁPIDO                        ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+📋 CHECKLIST PRÉ-EXECUÇÃO
+─────────────────────────────────────────────────────────────────────────────
+
+  ☐ SSD/pendrive de 32 GB ou mais conectado
+  ☐ Backup de dados importantes (SE HOUVER NO DISPOSITIVO)
+  ☐ Letra da unidade anotada (ex: E:, F:, G:)
+  ☐ Conexão estável com a internet
+  ☐ Pelo menos 20 GB livres no disco C: para downloads
+  ☐ Tempo disponível: 30-90 minutos
+
+
+🚀 PASSO A PASSO
+─────────────────────────────────────────────────────────────────────────────
+
+1️⃣  VERIFICAR REQUISITOS (OPCIONAL MAS RECOMENDADO)
+
+    • Abra PowerShell como Administrador
+      (Win + X → "Terminal (Admin)" ou "PowerShell (Admin)")
+    
+    • Execute:
+      cd C:\BootSSD
+      .\verificar-requisitos.ps1
+    
+    • Verifique se tudo está OK
+    
+
+2️⃣  IDENTIFICAR SEU DISPOSITIVO
+
+    • Abra o Explorador de Arquivos (Win + E)
+    • Localize seu SSD/pendrive
+    • Anote a letra (ex: E:, F:, G:)
+    
+    ⚠️  ATENÇÃO: Todo o conteúdo será APAGADO!
+    
+
+3️⃣  EXECUTAR O SCRIPT PRINCIPAL
+
+    • No PowerShell (como Administrador):
+    
+      cd C:\BootSSD
+      Set-ExecutionPolicy Bypass -Scope Process -Force
+      .\bootssd.ps1 -TargetDriveLetter "E:"
+    
+    • SUBSTITUA "E:" pela letra do SEU dispositivo!
+    
+
+4️⃣  AGUARDAR A CONCLUSÃO
+
+    O script irá:
+    ✓ Baixar ISOs (~15-20 GB) - PODE DEMORAR!
+    ✓ Instalar Ventoy
+    ✓ Copiar ISOs para o dispositivo
+    ✓ Configurar persistência
+    ✓ Gerar relatório
+    
+
+5️⃣  VERIFICAR O RESULTADO
+
+    • O Explorador abrirá automaticamente
+    • Verifique os arquivos .iso na raiz
+    • Leia o README-BOOTSSD.txt no dispositivo
+    • Confira o relatório em:
+      %USERPROFILE%\Downloads\bootssd\_relatorio_instalacao.md
+
+
+🎯 COMO USAR O SSD CRIADO
+─────────────────────────────────────────────────────────────────────────────
+
+1. Reinicie o computador
+2. Entre na BIOS/UEFI (geralmente F2, F12, DEL ou ESC)
+3. Configure para dar boot pelo SSD/pendrive
+4. Salve e reinicie
+5. Escolha a ISO desejada no menu do Ventoy
+
+
+📦 ISOs INCLUÍDAS
+─────────────────────────────────────────────────────────────────────────────
+
+  ANTIVÍRUS:
+  • Kaspersky Rescue Disk
+  • ESET SysRescue Live
+  
+  FERRAMENTAS:
+  • Hiren's Boot CD PE
+  • SystemRescue
+  • Rescuezilla (clonagem)
+  
+  LINUX LIVE (com persistência):
+  • Kali Linux
+  • Ubuntu Desktop
+  • Debian Live
+
+
+⚙️  OPÇÕES AVANÇADAS
+─────────────────────────────────────────────────────────────────────────────
+
+Personalizar tamanho da persistência:
+
+  .\bootssd.ps1 -TargetDriveLetter "E:" `
+                -KaliPersistGB 8 `
+                -UbuntuPersistGB 8 `
+                -DebianPersistGB 4
+
+
+❓ PROBLEMAS COMUNS
+─────────────────────────────────────────────────────────────────────────────
+
+1. "Não é possível executar scripts"
+   → Execute: Set-ExecutionPolicy Bypass -Scope Process -Force
+
+2. "Acesso negado"
+   → Certifique-se de estar executando como Administrador
+
+3. "Disco não encontrado"
+   → Verifique a letra do dispositivo com Get-Volume
+
+4. "Falha no download"
+   → Verifique sua conexão de internet
+   → Baixe manualmente (veja README.md)
+
+5. Script não encontra Ventoy
+   → Baixe manualmente de: https://github.com/ventoy/Ventoy/releases
+   → Salve em: %USERPROFILE%\Downloads\bootssd\ventoy-windows.zip
+
+
+📚 MAIS INFORMAÇÕES
+─────────────────────────────────────────────────────────────────────────────
+
+  README.md          → Documentação completa
+  URLs-ISOs.md       → Links e como atualizá-los
+  verificar-requisitos.ps1 → Verificar sistema
+
+
+🆘 SUPORTE
+─────────────────────────────────────────────────────────────────────────────
+
+  Sites oficiais:
+  • Ventoy: https://www.ventoy.net
+  • Kali: https://www.kali.org
+  • Ubuntu: https://ubuntu.com
+  • Debian: https://www.debian.org
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                        ✨ Boa sorte! ✨
+
+═══════════════════════════════════════════════════════════════════════════
+
